@@ -3201,10 +3201,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             }
             return
         }
-        viewModelScope.launch {
+                viewModelScope.launch {
             val r = retakeIndex
             retakeIndex = null
             addScanPage(f, r)
+            // continuous scan: reopen the camera for the next page (not after a retake)
+            if (r == null) takeScanPhoto()
+                }
+            
         }
     }
 
