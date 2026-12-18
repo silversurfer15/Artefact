@@ -3207,7 +3207,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             addScanPage(f, r)
             // continuous scan: reopen the camera for the next page (not after a retake)
             if (r == null) takeScanPhoto()
-                }
+                
             
         }
     }
