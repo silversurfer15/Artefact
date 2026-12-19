@@ -76,6 +76,10 @@ open class MainActivity : ComponentActivity() {
             super.createIntent(context, input).setType(com.chethan616.clearpdf.engine.DocumentTypes.mimeOf(input))
     }) { uri -> vm.copyTo(uri) }
     private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok -> vm.onScanPhoto(ok) }
+    private val docScan = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        val pages = com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages
+        vm.onDocScan(if (result.resultCode == android.app.Activity.RESULT_OK) pages.orEmpty().map { it.imageUri } else emptyList())
+        }
     private val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> vm.addImage(uri) }
     private val pickSignature = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> vm.importSignatureImage(uri) }
     private val pickPhotos = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris -> vm.onPhotosPicked(uris) }
@@ -112,7 +116,19 @@ open class MainActivity : ComponentActivity() {
             photoPermission.launch(android.Manifest.permission.CAMERA)
         }
     }
-
+    private fun startDocScanner(onFail: () -> Unit) {
+        val gms = com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+        val options = gms.Builder()
+            .setGalleryImportAllowed(true)
+            .setPageLimit(20)
+            .setResultFormats(gms.RESULT_FORMAT_JPEG)
+            .setScannerMode(gms.SCANNER_MODE_FULL)
+            .build()
+        com.google.mlkit.vision.documentscanner.GmsDocumentScanning.getClient(options)
+            .getStartScanIntent(this)
+            .addOnSuccessListener { docScan.launch(androidx.activity.result.IntentSenderRequest.Builder(it).build()) }
+            .addOnFailureListener { onFail() }
+    }
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("pendingCameraUri", pendingCameraUri?.toString())
@@ -176,7 +192,7 @@ open class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             for (f in vm.cameraShots) {
                 val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f)
-                requestPhoto(uri, note = false)
+                                if (f.name.startsWith("scan-")) startDocScanner { requestPhoto(uri, note = false) } else requestPhoto(uri, note = false)
             }
         }
         lifecycleScope.launch { for (d in vm.imagePicks) launchSafely { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } }
