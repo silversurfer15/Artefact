@@ -3211,7 +3211,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             
         }
     }
-
+     onDocScan
     /** Photos from the gallery, as pages of the scan (#188): edges found as for the camera's. */
     private var photosForScan = false
 
