@@ -117,12 +117,11 @@ open class MainActivity : ComponentActivity() {
         }
     }
     private fun startDocScanner(onFail: () -> Unit) {
-        val gms = com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-        val options = gms.Builder()
+                val options = com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(true)
             .setPageLimit(20)
-            .setResultFormats(gms.RESULT_FORMAT_JPEG)
-            .setScannerMode(gms.SCANNER_MODE_FULL)
+            .setResultFormats(com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+            .setScannerMode(com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL)
             .build()
         com.google.mlkit.vision.documentscanner.GmsDocumentScanning.getClient(options)
             .getStartScanIntent(this)
