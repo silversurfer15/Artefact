@@ -300,6 +300,7 @@ android {
             isPseudoLocalesEnabled = true
         }
         release {
+            applicationIdSuffix = ".gscan"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -418,6 +419,7 @@ dependencies {
     implementation(libs.kyant.shapes)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.exifinterface)
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
     implementation(libs.jna) { artifact { type = "aar" } }
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation(libs.junit)
