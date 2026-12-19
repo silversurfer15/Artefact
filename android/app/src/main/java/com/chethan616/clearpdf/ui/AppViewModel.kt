@@ -3211,7 +3211,32 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             
         }
     }
-     onDocScan
+         /** Pages from Google's document scanner; a retake replaces one page. */
+    fun onDocScan(uris: List<Uri>) {
+        val r = retakeIndex
+        retakeIndex = null
+        shotFile = null
+        if (uris.isEmpty()) {
+            viewModelScope.launch {
+                scanRestore?.join()
+                if (scanPages.isEmpty()) toolScreen = null
+            }
+            return
+        }
+        viewModelScope.launch {
+            val dir = File(getApplication<Application>().cacheDir, "camera").apply { mkdirs() }
+            uris.forEachIndexed { i, u ->
+                val f = File(dir, "scan-${System.nanoTime()}.jpg")
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        getApplication<Application>().contentResolver.openInputStream(u)!!.use { input -> f.outputStream().use { input.copyTo(it) } }
+                        f.length() > 0
+                    }.getOrDefault(false)
+                }
+                if (ok) addScanPage(f, if (i == 0) r else null) else tell(text(R.string.common_file_unreadable))
+            }
+        }
+    }
     /** Photos from the gallery, as pages of the scan (#188): edges found as for the camera's. */
     private var photosForScan = false
 
